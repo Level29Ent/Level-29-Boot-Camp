@@ -46,8 +46,8 @@ export function initMout(api){
 
   function setNotice(text,duration=2.2){notice=text;noticeUntil=state.elapsed+duration;}
   function controls(enabled){
-    const labels=enabled?{'e':'E<br><small>BREACH</small>',' ':'R<br><small>RELOAD</small>','c':'C<br><small>CROUCH</small>','shift':'RUN<br><small>SPRINT</small>'}:
-      {'e':'E<br><small>USE</small>',' ':'↑<br><small>JUMP</small>','c':'C<br><small>CRAWL</small>','shift':'⇧<br><small>SPRINT</small>'};
+    const labels=enabled?{'e':'<small>BREACH</small>',' ':'<small>RELOAD</small>','c':'<small>CROUCH</small>','shift':'<small>SPRINT</small>'}:
+      {'e':'<small>USE</small>',' ':'<small>JUMP</small>','c':'<small>CRAWL</small>','shift':'<small>SPRINT</small>'};
     for(const [key,label] of Object.entries(labels)){
       const button=$('touchControls')?.querySelector(`[data-key="${key}"]`);
       if(button){button.innerHTML=label;button.classList.remove('breach-ready');}

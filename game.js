@@ -1,3 +1,4 @@
+import {installTouchPrompts,isTouchUI,touchText} from './touch-prompts.js';
 import * as THREE from 'three';
 import {DualTouchController,applyJoystickCurve,isTouchCapableDevice} from './mobile-touch.js';
 import {createInputSources} from './input-sources.js';
@@ -295,7 +296,7 @@ $('dailyTrainingBack').onclick=title;
 $('btnStart').onclick=()=>{let n=0;while(n<levels.length-1&&records.has(n))n++;brief(n);};$('btnGo').onclick=begin;$('btnSelect').onclick=()=>{populateSelect();mode='select';showScreen('select');};$('btnControls').onclick=()=>{mode='controls';showScreen('controls');};document.querySelectorAll('[data-back],[data-back-title]').forEach(b=>b.onclick=title);$('btnResume').onclick=pause;$('btnRestart').onclick=()=>race?.active?race.retry():brief(idx,trainingContext);$('btnRetry').onclick=()=>brief(idx,trainingContext);$('btnNext').onclick=()=>brief(idx+1);
 function setupHud(){const l=activeLevel(),k=l.kind;$('hudPhase').textContent=l.phase;$('hudLevel').textContent=l.num+' · '+l.name;$('barHealth').classList.toggle('hidden',k!=='combat');$('barEnemy').classList.toggle('hidden',k!=='combat');$('barBreath').classList.toggle('hidden',k!=='swim');$('barStamina').classList.toggle('hidden',k==='drill'||k==='range');$('crosshair').classList.toggle('hidden',k!=='range');$('c').style.cursor=k==='range'?'none':'grab';$('wind').classList.add('hidden');$('compass').classList.add('hidden');$('hudScoreLabel').textContent=k==='range'?'HITS / ROUNDS':'SCORE';const hints={receive:'<kbd>WASD</kbd> Move · <kbd>E</kbd> Interact',drill:'<kbd>A</kbd> Left · <kbd>D</kbd> Right<br><kbd>S</kbd> About · <kbd>E</kbd> Attention',course:'<kbd>Space</kbd> Jump / climb<br><kbd>C</kbd> Crawl · <kbd>Shift</kbd> Sprint',swim:'<kbd>WASD</kbd> Swim · <kbd>Space</kbd> Tread',combat:'<kbd>J</kbd> Strike · <kbd>K</kbd> Block',range:'Mouse / arrows: aim<br><kbd>J</kbd> Fire · <kbd>K</kbd> Zoom',crucible:'<kbd>Space</kbd> Jump · <kbd>C</kbd> Crawl<br><kbd>E</kbd> Collect / help',gauntlet:'<kbd>Space</kbd> Jump / climb / hang · <kbd>C</kbd> Crawl<br><kbd>E</kbd> Use · <kbd>J</kbd> Fire · <kbd>K</kbd> Zoom',grad:'<kbd>WASD</kbd> March · <kbd>E</kbd> Interact'};$('hudKeys').innerHTML=hints[k]+'<br><kbd>P</kbd> Pause · <kbd>M</kbd> Mute';}
 function startAudio(){voPreload();try{if(!sound){const AC=window.AudioContext||window.webkitAudioContext;if(AC)sound=new AC();}if(sound&&sound.state!=='running'){const resumed=sound.resume();resumed?.catch?.(()=>{});}}catch{}}
-function speak(t){if(muted||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.15;u.pitch=.55;u.volume=.9;speechSynthesis.speak(u);}catch{}}
+function speak(t){if(muted||!window.speechSynthesis)return;if(isTouchUI())t=touchText(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.15;u.pitch=.55;u.volume=.9;speechSynthesis.speak(u);}catch{}}
 function tone(f,d=.08,type='triangle',volume=.08){if(!sound||muted)return;const o=sound.createOscillator(),g=sound.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(volume,sound.currentTime);g.gain.exponentialRampToValueAtTime(.001,sound.currentTime+d);o.connect(g).connect(sound.destination);o.start();o.stop(sound.currentTime+d);}
 function audioStep(dt){if(race?.active)return;musicClock+=dt;if(musicClock>.45){musicClock=0;const notes=[110,110,146.83,130.81,110,164.81,146.83,130.81];tone(notes[Math.floor(time/.45)%notes.length],.38,'sine',.025);if(Math.floor(time/.45)%2===0)tone(55,.09,'triangle',.045);}}
 const lookGain=()=>presentation?.settings.sensitivity||1;
@@ -335,7 +336,7 @@ window.addEventListener('gamepadconnected',()=>{padSeen=false;});
 window.addEventListener('gamepaddisconnected',()=>{releaseSource('pad');padKeys={};padPrev=[];if(joy.src==='pad')setJoy(0,0,'pad');});
 window.__joy={get state(){return joy},setJoy};
 
-function mobileUI(){const tc=document.createElement('div');tc.id='touchControls';tc.innerHTML='<div class="joy" id="joyBase" aria-label="Movement joystick"><div class="joy-ring"></div><div class="joy-knob" id="joyKnob"></div></div><div class="actions"><button data-key="e">E<br><small>USE</small></button><button data-key=" ">↑<br><small>JUMP</small></button><button data-key="c">C<br><small>CRAWL</small></button><button data-key="j">J<br><small>FIRE</small></button><button data-key="k">K<br><small>AIM</small></button><button data-key="shift">⇧<br><small>SPRINT</small></button></div><button class="touchPause" id="touchPause">PAUSE</button>';$('app').appendChild(tc);tc.querySelectorAll('[data-key]').forEach(b=>{const held=new Set();
+function mobileUI(){const tc=document.createElement('div');tc.id='touchControls';tc.innerHTML='<div class="joy" id="joyBase" aria-label="Movement joystick"><div class="joy-ring"></div><div class="joy-knob" id="joyKnob"></div></div><div class="actions"><button data-key="e"><small>USE</small></button><button data-key=" "><small>JUMP</small></button><button data-key="c"><small>CRAWL</small></button><button data-key="j"><small>FIRE</small></button><button data-key="k"><small>AIM</small></button><button data-key="shift"><small>SPRINT</small></button></div><button class="touchPause" id="touchPause">PAUSE</button>';$('app').appendChild(tc);tc.querySelectorAll('[data-key]').forEach(b=>{const held=new Set();
  const release=e=>{if(!held.delete(e.pointerId))return;if(!held.size)keyUp(b.dataset.key,'touch');b.classList.toggle('active',held.size>0);};
  b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(mode!=='playing')return;held.add(e.pointerId);try{b.setPointerCapture(e.pointerId);}catch{}b.classList.add('active');keyDown(b.dataset.key,'touch');};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=release;
@@ -420,15 +421,7 @@ $('c').addEventListener('webglcontextrestored',()=>{renderDirty=true;});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>{if(e.target.closest?.('#c,#touchControls'))e.preventDefault();},{passive:false});
 
-// Show touch-control names instead of keyboard keys on phones and tablets.
-const promptEl=$('prompt');
-function localizeTouchPrompt(){
- if(!$('touchControls')?.classList.contains('enabled'))return;
- const before=promptEl.textContent;
- const after=before.replace(/^Space · jump the wall$/,'JUMP over the wall').replace(/\bSpace\b/g,'JUMP').replace(/\bHold C\b/g,'Hold CRAWL').replace(/\bE\b/g,'USE');
- if(after!==before)promptEl.textContent=after;
-}
-new MutationObserver(localizeTouchPrompt).observe(promptEl,{childList:true,characterData:true,subtree:true});
+installTouchPrompts();
 
 window.addEventListener('resize',()=>{if(!innerWidth||!innerHeight)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderDirty=true;});
 window.advanceTime=(ms,draw=true)=>{if(race?.active)race.advance(ms,update);else for(let n=0;n<Math.ceil(ms/(1000/60));n++)update(1/60);if(draw)(A.updateArt(time,camera,player?player.position:camera.position,lights),renderMainScene());};window.simulateInput=(k,pressed=true)=>{if(pressed)keyDown(k);else keyUp(k);};window.render_game_to_text=()=>JSON.stringify({mode,level:idx+1,name:activeLevel().name,kind:activeLevel().kind,coordinate_system:'x right, y up, forward -z; world meters',player:player?{x:+player.position.x.toFixed(2),y:+player.position.y.toFixed(2),z:+player.position.z.toFixed(2)}:null,time:+time.toFixed(1),stage,objective:checkpoints[stage]?{x:checkpoints[stage].x,z:checkpoints[stage].z,text:checkpoints[stage].text}:null,stamina:Math.round(stamina),breath:Math.round(breath),health:hp,opponentHealth:ehp,enemyClock:+enemyClock.toFixed(2),enemy:enemy?{x:enemy.position.x,z:enemy.position.z}:null,score,shots,hits,targets:targets.map(t=>({x:t.x,y:t.y,z:t.z,hit:t.done})),command:drillCommand?.[0],drillCorrect,drillCount,carrying,helped,completed:[...records.keys()].map(n=>n+1)});

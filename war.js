@@ -45,8 +45,8 @@ export function initWar(api){
     const code=practice?null:w.room?.code;stop();practice=null;
     if(code)cloud.rpc('room_leave',{code}).catch(()=>{});
     w.active=false;w.room=null;audio.stop();fireMouse=false;pendingJump=pendingReload=pendingFire=false;document.body.classList.remove('war-active');
-    const useButton=$('touchControls')?.querySelector('[data-key="e"]');if(useButton)useButton.innerHTML='E<br><small>USE</small>';
-    const crouchButton=$('touchControls')?.querySelector('[data-key="c"]');if(crouchButton)crouchButton.innerHTML='C<br><small>CRAWL</small>';
+    const useButton=$('touchControls')?.querySelector('[data-key="e"]');if(useButton)useButton.innerHTML='<small>USE</small>';
+    const crouchButton=$('touchControls')?.querySelector('[data-key="c"]');if(crouchButton)crouchButton.innerHTML='<small>CRAWL</small>';
     $('warHud').classList.add('hidden');$('warScores').classList.add('hidden');
     if(document.pointerLockElement===api.canvas)document.exitPointerLock();
     api.clearKeys();api.graphics(false);models.clear();tracers=[];
@@ -172,8 +172,8 @@ export function initWar(api){
     ended=false;w.active=true;damageUntil=0;w.lastReload=0;w.lastHealth=100;seq=w.room.nextSeq||0;lastEvents=new Set();models=new Map();tracers=[];
     api.graphics(true);api.clearWorld();api.show(null);api.setMode('playing');document.body.classList.add('war-active');
     $('warHud').classList.remove('hidden');$('roleAbility').classList.toggle('hidden',!w.room.objective);api.setLook(me()?.team==='red'?Math.PI:0,.18);api.clearKeys();
-    const useButton=$('touchControls')?.querySelector('[data-key="e"]');if(useButton)useButton.innerHTML='E<br><small>RELOAD</small>';
-    const crouchButton=$('touchControls')?.querySelector('[data-key="c"]');if(crouchButton)crouchButton.innerHTML='C<br><small>CROUCH</small>';
+    const useButton=$('touchControls')?.querySelector('[data-key="e"]');if(useButton)useButton.innerHTML='<small>RELOAD</small>';
+    const crouchButton=$('touchControls')?.querySelector('[data-key="c"]');if(crouchButton)crouchButton.innerHTML='<small>CROUCH</small>';
     A.applyEnv('combat',api.scene,api.lights,api.renderer);api.scene.fog=new THREE.Fog('#b8ae8e',65,160);
     api.box(58,.3,80,'#a99b70',0,-.18,0);dressField(api.world,'war');dressAtmosphere(api,api.settings?.().environment,65);
     objectiveMarker=null;

@@ -195,3 +195,8 @@ body.race-active #touchControls .actions button{width:48px;height:48px}
 @media(max-width:900px) and (min-height:501px) and (orientation:portrait){
  body:not(.race-active):has(#touchControls.enabled.playing) #hud .shout{top:calc(166px + var(--safe-top))}
 }
+
+/* Touch action buttons show only the action name. */
+#touchControls .actions button{display:flex;align-items:center;justify-content:center;padding:2px;text-align:center}
+#touchControls .actions button small{display:block;font-size:10px;font-weight:700;line-height:1;letter-spacing:0;color:var(--gold)}
+html.touch-ui #hudKeys kbd,html.touch-ui #touchControls kbd{display:none}

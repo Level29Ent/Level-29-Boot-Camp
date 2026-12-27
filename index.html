@@ -127,9 +127,23 @@
   <section id="moutPause" class="screen hidden"><div class="sheet narrow mout-sheet"><div class="brief-phase">LOCAL DRILL PAUSED / CLOCK STOPPED</div><h2 class="sheet-title">HOLD POSITION</h2><div class="menu"><button id="moutResume" class="btn primary">Resume drill</button><button id="moutAbort" class="btn">Abort to base</button></div></div></section>
   <section id="moutResult" class="screen hidden"><div class="sheet narrow mout-sheet"><div class="brief-phase">MOUT / AFTER-ACTION REPORT</div><h2 id="moutResultTitle" class="sheet-title">EXTRACTION COMPLETE</h2><p id="moutResultSummary" class="brief-text"></p><p id="moutResultStats" class="brief-text"></p><p id="moutAnalysis" class="race-fine"></p><p id="moutRecordStatus" class="race-fine" role="status"></p><p class="race-fine">Accuracy = threat hits / shots fired. Drill score rewards threats, accuracy and time remaining; each no-shoot hit deducts 250 points. Practice only · personal bests save on this device.</p><div class="menu row"><button id="moutRetry" class="btn primary">Run drill again</button><button id="moutResultBack" class="btn">Back to base</button></div></div></section>
   <aside id="moutHud" class="hidden" aria-label="Shoot house tactical HUD">
-    <div class="mout-top"><div><small>CLEARANCE TIME</small><strong id="moutClock">0:00 / 3:00</strong></div><div><small>ACCURACY</small><strong id="moutAccuracy">0%</strong></div><div><small>MAGAZINE</small><strong id="moutAmmo">12 / 12</strong></div><button id="moutPauseButton">Pause drill</button></div>
-    <div class="mout-mission"><b id="moutClearance"></b><p id="moutObjective" role="status" aria-live="polite"></p><small id="moutRoomList"></small></div>
-    <aside class="mout-nav"><canvas id="moutMap" width="160" height="160" aria-label="MOUT site map: labeled zones, gold next objective, blue player arrow"></canvas><p id="moutDirection" role="status"></p></aside><div id="moutReticle" class="mout-reticle" aria-hidden="true">+</div><div class="mout-hint">RED = THREAT · BLUE = NO SHOOT<br>E breach · R / Space reload · J fire · K aim · C crouch</div>
+    <div id="moutDamageFlash" class="mout-damage-flash" aria-hidden="true"></div>
+    <div class="mout-top">
+      <div><small>TIME</small><strong id="moutClock">0:00 / 3:00</strong></div>
+      <div><small>ARMOR</small><strong id="moutHp">100%</strong></div>
+      <div><small>AMMO</small><strong id="moutAmmo">12/12</strong></div>
+      <div class="mout-acc-col"><small>ACC</small><strong id="moutAccuracy">0%</strong></div>
+      <button id="moutPauseButton" aria-label="Pause drill">PAUSE</button>
+    </div>
+    <div class="mout-mission">
+      <div class="mout-mission-row"><b id="moutClearance"></b><span id="moutSquad" class="mout-squad-pill">ALPHA SQUAD · 3 ACTIVE</span></div>
+      <p id="moutObjective" role="status" aria-live="polite"></p>
+      <small id="moutRoomList"></small>
+    </div>
+    <button id="moutBreachBtn" class="mout-breach-btn hidden" type="button">BREACH DOOR</button>
+    <aside class="mout-nav"><canvas id="moutMap" width="160" height="160" aria-label="MOUT site map: labeled zones, gold next objective, blue player arrow"></canvas><p id="moutDirection" role="status"></p></aside>
+    <div id="moutReticle" class="mout-reticle" aria-hidden="true">+</div>
+    <div class="mout-hint">OPFOR (RED) = ENGAGE · CIVILIAN (BLUE) = NO SHOOT · ALPHA SQUAD = FRIENDLY<br>E breach · R / Space reload · J fire · K aim · C crouch</div>
   </aside>
 
   <section id="service" class="screen hidden">

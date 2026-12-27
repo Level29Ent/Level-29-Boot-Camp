@@ -15,7 +15,7 @@ const rr = (a, b) => a + rand() * (b - a);
 /* ---------- character texture atlas ---------- */
 const W = 512, CS = 64;
 export const C = { CAMO: 0, CAMO_LT: 1, KHAKI: 2, OLIVE: 3, BOOT: 4, BLACK: 5, BRASS: 6, SKIN: 7, HAIR: 11, CAMPAIGN: 15, WHITE: 16, GUN: 17, RIFLE: 18, TAN: 19, RED: 20, BLUE: 21, RIBBON: 22, OD: 23, MOUTH: 24, EYE: 25, GOLD: 26, TEE: 27, JEANS: 28, HAIRLONG: 29, SOLE: 30, PAD_DK: 31 };
-const SKINS = ['#b88a70', '#7c5946', '#d4b39e', '#563d30'];
+const SKINS = ['#4e3224', '#744b35', '#b5845d', '#d8b498'];
 const atlasCanvas = document.createElement('canvas'); atlasCanvas.width = atlasCanvas.height = W;
 (function paintAtlas() {
   const g = atlasCanvas.getContext('2d');
@@ -164,17 +164,113 @@ export function makePerson(parent, x, z, variant = 'recruit', opts = {}) {
   g.userData = { limbs, fore, shin, body, variant, skin, pose: opts.pose || 'stand' };
   return g;
 }
+const rifleSteelMat = new THREE.MeshStandardMaterial({ color: '#565e61', metalness: 0.36, roughness: 0.42 });
+rifleSteelMat.userData.keep = true;
+const riflePolymerMat = new THREE.MeshStandardMaterial({ color: '#383d39', metalness: 0.14, roughness: 0.58 });
+riflePolymerMat.userData.keep = true;
+const rifleOpticMat = new THREE.MeshStandardMaterial({ color: '#6b7570', metalness: 0.4, roughness: 0.34 });
+rifleOpticMat.userData.keep = true;
+const muzzleFlashMat = new THREE.MeshBasicMaterial({ color: '#ffd97a', transparent: true, opacity: 0.92 });
+muzzleFlashMat.userData.keep = true;
+
 export function makeRifle(parent, x = 0.14, y = 1.5, z = -0.42) {
-  const r = new AtlasBuilder();
-  r.box(0.05, 0.08, 0.7, C.RIFLE, 0, 0, 0); // receiver + handguard
-  r.box(0.065, 0.075, 0.32, C.PAD_DK, 0, -0.005, -0.18);
-  r.cyl(0.012, 0.012, 0.32, C.GUN, 0, 0.005, -0.5, 6, Math.PI / 2);
-  r.box(0.05, 0.1, 0.24, C.RIFLE, 0, -0.02, 0.43); // stock
-  r.box(0.04, 0.16, 0.06, C.RIFLE, 0, -0.11, -0.04, -0.25); // magazine
-  r.box(0.035, 0.1, 0.04, C.RIFLE, 0, -0.08, 0.13, 0.35); // grip
-  r.box(0.04, 0.05, 0.12, C.GUN, 0, 0.065, 0.03); // optic
-  r.cyl(0.022, 0.022, 0.07, C.BLACK, 0, 0.07, -0.05, 8, Math.PI / 2);
-  const m = r.mesh(parent); m.position.set(x, y, z); return m;
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const add = (geo, mat, px, py, pz, rx = 0, ry = 0, rz = 0) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(px, py, pz);
+    if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+    m.castShadow = true;
+    g.add(m);
+    return m;
+  };
+  // Upper/lower receiver & quad-rail handguard
+  add(new THREE.BoxGeometry(0.052, 0.082, 0.56), rifleSteelMat, 0, 0, 0.04);
+  add(new THREE.BoxGeometry(0.062, 0.074, 0.34), riflePolymerMat, 0, -0.004, -0.22);
+  // Barrel + flash suppressor
+  add(new THREE.CylinderGeometry(0.012, 0.013, 0.36, 8), rifleSteelMat, 0, 0.008, -0.52, Math.PI / 2);
+  add(new THREE.CylinderGeometry(0.018, 0.015, 0.07, 8), rifleSteelMat, 0, 0.008, -0.71, Math.PI / 2);
+  // Collapsible stock, curved mag, pistol grip
+  add(new THREE.BoxGeometry(0.048, 0.105, 0.26), riflePolymerMat, 0, -0.022, 0.44);
+  add(new THREE.BoxGeometry(0.036, 0.17, 0.062), rifleSteelMat, 0, -0.115, -0.05, -0.22);
+  add(new THREE.BoxGeometry(0.034, 0.105, 0.042), riflePolymerMat, 0, -0.082, 0.14, 0.32);
+  // Tactical rail + holographic optic
+  add(new THREE.BoxGeometry(0.038, 0.018, 0.38), rifleSteelMat, 0, 0.046, -0.06);
+  add(new THREE.BoxGeometry(0.042, 0.052, 0.12), rifleOpticMat, 0, 0.075, 0.02);
+  add(new THREE.CylinderGeometry(0.021, 0.021, 0.075, 10), rifleOpticMat, 0, 0.078, -0.055, Math.PI / 2);
+  // Muzzle flash star (hidden unless firing)
+  const flash = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), muzzleFlashMat);
+  flash.position.set(0, 0.008, -0.78);
+  flash.scale.set(0.8, 0.8, 1.8);
+  flash.visible = false;
+  g.add(flash);
+  g.userData.muzzleFlash = flash;
+  parent.add(g);
+  return g;
+}
+
+const opforVestMat = new THREE.MeshStandardMaterial({ color: '#2b2826', roughness: 0.88, metalness: 0.08 });
+opforVestMat.userData.keep = true;
+const opforAccentMat = new THREE.MeshStandardMaterial({ color: '#c43228', roughness: 0.72, metalness: 0.05 });
+opforAccentMat.userData.keep = true;
+const friendlyVestMat = new THREE.MeshStandardMaterial({ color: '#6b654a', roughness: 0.86, metalness: 0.06 });
+friendlyVestMat.userData.keep = true;
+const friendlyHelmetMat = new THREE.MeshStandardMaterial({ color: '#4d543c', roughness: 0.72, metalness: 0.15 });
+friendlyHelmetMat.userData.keep = true;
+const friendlyIffMat = new THREE.MeshStandardMaterial({ color: '#42b883', emissive: '#1e6e4a', emissiveIntensity: 0.5, roughness: 0.4 });
+friendlyIffMat.userData.keep = true;
+const civVestMat = new THREE.MeshStandardMaterial({ color: '#2b78b8', roughness: 0.82, metalness: 0.02 });
+civVestMat.userData.keep = true;
+
+export function makeTacticalOperator(parent, x, z, role = 'friendly', opts = {}) {
+  const variant = role === 'civilian' ? 'civ' : 'recruit';
+  const person = makePerson(parent, x, z, variant, { skin: opts.skin, pack: role === 'friendly' });
+  const body = person.userData.body;
+  const addGear = (geo, mat, px, py, pz) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(px, py, pz);
+    m.castShadow = m.receiveShadow = true;
+    body.add(m);
+    return m;
+  };
+
+  if (role === 'civilian') {
+    // High-visibility blue non-combatant vest
+    addGear(new THREE.BoxGeometry(0.53, 0.46, 0.32), civVestMat, 0, 1.44, 0);
+    return person;
+  }
+
+  const isOpfor = role === 'opfor';
+  const vestMat = isOpfor ? opforVestMat : friendlyVestMat;
+  const helmetMat = isOpfor ? opforVestMat : friendlyHelmetMat;
+
+  // Plate carrier + 3 front rifle mag pouches
+  addGear(new THREE.BoxGeometry(0.53, 0.44, 0.33), vestMat, 0, 1.45, 0);
+  for (const mx of [-0.14, 0, 0.14]) {
+    addGear(new THREE.BoxGeometry(0.09, 0.16, 0.07), vestMat, mx, 1.32, -0.19);
+  }
+  // Tactical FAST helmet + NVG mount shroud
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.205, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), helmetMat);
+  helm.position.set(0, 1.94, 0);
+  helm.castShadow = true;
+  body.add(helm);
+  addGear(new THREE.BoxGeometry(0.07, 0.08, 0.05), rifleSteelMat, 0, 2.04, -0.19);
+
+  // Instant silhouette IFF markers (crimson band/helmet stripe for OPFOR, tactical IFF strobe for Friendly Squad)
+  if (isOpfor) {
+    addGear(new THREE.BoxGeometry(0.55, 0.08, 0.34), opforAccentMat, 0, 1.58, 0);
+    addGear(new THREE.BoxGeometry(0.29, 0.06, 0.29), opforAccentMat, 0, 2.02, 0);
+  } else {
+    addGear(new THREE.BoxGeometry(0.11, 0.04, 0.06), friendlyIffMat, 0, 2.13, 0.04);
+    addGear(new THREE.BoxGeometry(0.55, 0.06, 0.34), friendlyIffMat, 0, 1.59, 0);
+  }
+
+  // Equip PBR rifle + expose muzzle flash on operator root
+  const rifle = makeRifle(body, 0.17, 1.46, -0.44);
+  rifle.scale.setScalar(0.88);
+  person.userData.rifle = rifle;
+  person.userData.muzzleFlash = rifle.userData.muzzleFlash;
+  return person;
 }
 export function makePugil(foreArm, color) {
   const b = new AtlasBuilder().cyl(0.025, 0.025, 1.3, C.TAN, 0, 0, 0, 6, 0, 0, Math.PI / 2)

@@ -54,7 +54,7 @@ export function initRace(api){
     disposeGhost();
     leave();audio.stop();r.active=false;r.finished=false;useCampaign();
     api.raceGraphics(false);
-    $('hudTimerLabel').textContent='TIME REMAINING';$('hudScoreLabel').textContent='SCORE';
+    $('hudTimerLabel').textContent='TIME';$('hudScoreLabel').textContent='SCORE';
     $('raceBoard').classList.add('hidden');$('raceCountdown').classList.add('hidden');
     document.body.classList.remove('race-active');models.clear();
   };

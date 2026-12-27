@@ -77,7 +77,7 @@ export function initCommand(api){
     $('serviceLoadouts').innerHTML=COSMETICS.map(item=>`<article class="order-card">${avatarPreview(item)}<h3>${item.name}</h3><p>${item.desc}</p><strong>${p?.equipped===item.id?'EQUIPPED':p?.inventory.includes(item.id)?'OWNED':item.price?item.price+' FIELD CASH':'STANDARD ISSUE'}</strong></article>`).join('');
   }
   $('btnService').onclick=()=>{api.stopModes();api.setMode('service');api.show('service');renderService();previewStyle(selectedStyle()??cloud.profile?.style??AVATAR_STYLES[0].id);};
-  $('serviceBack').onclick=api.title;
+  $('serviceBack').onclick=api.title;$('serviceBackTop').onclick=api.title;
   $('serviceManage').onclick=()=>{selected='armory';open();};
   function render(){
     const p=cloud.profile;if(!p)return;

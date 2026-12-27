@@ -137,3 +137,61 @@ body.race-active #touchControls .actions button{width:48px;height:48px}
  #warHud .war-vitals{height:44px;line-height:1;padding:4px 7px}#warHud .war-vitals strong{line-height:1}#warHud .war-vitals small{line-height:1.1}#warHud #warPersonalScore{line-height:1.2}
 }
 #warScores{bottom:64px;max-height:calc(100dvh - 80px);overflow:auto}
+
+/* iPhone safe areas: keep the campaign HUD below the status bar and Dynamic Island. */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+#hud .hud-tl,#hud .hud-tr{top:calc(12px + var(--safe-top));overflow:hidden}
+#hud .hud-tl{display:flex;flex-direction:column;justify-content:center;left:calc(12px + var(--safe-left));right:calc(152px + var(--safe-right))}
+#hud .hud-tr{right:calc(12px + var(--safe-right));align-content:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#hud .hud-tc{top:calc(86px + var(--safe-top));left:calc(12px + var(--safe-left));right:calc(12px + var(--safe-right))}
+#hud .hud-phase,#hud .hud-label{line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .hud-level{margin-top:2px;line-height:1.15;max-width:100%}
+#hud .hud-value,#hud .hud-value.big{font-size:20px;line-height:1.15;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#raceBoard{margin-top:var(--safe-top)}
+.screen:not(.title-screen):not(.mout-survey-screen){padding-top:calc(12px + var(--safe-top));padding-left:calc(12px + var(--safe-left));padding-right:calc(12px + var(--safe-right));padding-bottom:calc(64px + var(--safe-bottom))}
+.screen:not(.title-screen):not(.mout-survey-screen) > .sheet{max-height:calc(100dvh - 88px - var(--safe-top) - var(--safe-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#title .title-content{padding-top:calc(35px + var(--safe-top));padding-bottom:calc(76px + var(--safe-bottom))}
+@media(max-width:900px),(max-height:600px){
+ #hud .hud-tr{width:124px;padding:6px 7px;column-gap:6px}
+ #hud .hud-tl{right:calc(148px + var(--safe-right))}
+ #hud .hud-tc{top:calc(84px + var(--safe-top))}
+ #hud .hud-value,#hud .hud-value.big{font-size:19px}
+ #title .title-content{padding-top:calc(24px + var(--safe-top))}
+}
+@media(max-width:360px){
+ #hud .hud-tr{width:108px;padding:6px 4px;column-gap:3px}
+ #hud .hud-tl{right:calc(128px + var(--safe-right))}
+ #hud .hud-value,#hud .hud-value.big{font-size:16px}
+}
+@media(max-height:500px) and (min-width:500px){
+ #hud .hud-tl{left:calc(170px + var(--safe-left));right:calc(310px + var(--safe-right))}
+ #hud .hud-tr{right:calc(170px + var(--safe-right))}
+ #hud .hud-tc{left:calc(170px + var(--safe-left));right:calc(170px + var(--safe-right));top:calc(80px + var(--safe-top))}
+ #title .title-content{padding-top:calc(16px + var(--safe-top))}
+}
+@media(pointer:coarse){
+ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+ #app{user-select:none;-webkit-user-select:none}
+ input,textarea,select{user-select:text;-webkit-user-select:text;font-size:16px}
+ #hud .prompt{top:auto;bottom:calc(235px + var(--safe-bottom));width:max-content;max-width:calc(100vw - 32px);padding:7px 12px;font-size:14px;text-align:center;pointer-events:none}
+ #hud .shout{pointer-events:none}
+}
+#touchControls button.active{background:rgba(166,25,46,.85);border-color:var(--gold)}
+@media(max-height:500px) and (pointer:coarse){
+ #hud .prompt{bottom:calc(64px + var(--safe-bottom))}
+}
+
+.service-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;margin-bottom:8px;background:#17160f}
+.service-top .brief-phase{white-space:nowrap;min-width:0}
+.service-top .btn{flex:0 0 auto;min-height:40px;padding:8px 12px;font-size:12px}
+
+/* Keep portrait stamina and health bars away from the player's feet. */
+@media(max-width:900px) and (min-height:501px) and (orientation:portrait){
+ body:not(.race-active):has(#touchControls.enabled.playing) #hud .hud-bl{
+  top:calc(126px + var(--safe-top));bottom:auto;left:calc(12px + var(--safe-left));
+  padding:5px 8px;background:rgba(23,22,15,.82);border-radius:3px;pointer-events:none;
+ }
+}
+@media(max-width:900px) and (min-height:501px) and (orientation:portrait){
+ body:not(.race-active):has(#touchControls.enabled.playing) #hud .shout{top:calc(166px + var(--safe-top))}
+}

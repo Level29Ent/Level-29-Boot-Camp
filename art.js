@@ -1,5 +1,6 @@
 // Level 29 Boot Camp — art kit: textured characters, sky, terrain, props, per-level dressing.
 import * as THREE from 'three';
+import {recordCameraParts} from './camera-clearance.js';
 import {cosmeticFor,rankProgress} from './rules.js';
 import {styleFor} from './avatar-styles.js';
 import {addWearables} from './wearables.js';
@@ -73,7 +74,7 @@ class AtlasBuilder {
   }
   box(w, h, d, cell, x, y, z, rx, ry, rz) { return this.add(new THREE.BoxGeometry(w, h, d), cell, x, y, z, rx, ry, rz); }
   cyl(rt, rb, h, cell, x, y, z, seg = 8, rx, ry, rz) { return this.add(new THREE.CylinderGeometry(rt, rb, h, seg), cell, x, y, z, rx, ry, rz); }
-  mesh(parent) { const m = new THREE.Mesh(mergeGeometries(this.g), charMat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+  mesh(parent) { const m = new THREE.Mesh(recordCameraParts(this.g,mergeGeometries(this.g)), charMat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
 }
 export const vMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
 vMat.userData.keep = true;
@@ -92,7 +93,7 @@ export class Builder {
   ico(r, c, x, y, z, detail = 0, sx = 1, sy = 1, sz = 1) { const g = new THREE.IcosahedronGeometry(r, detail); g.scale(sx, sy, sz); return this.add(g, c, x, y, z); }
   torus(r, t, c, x, y, z, rx = 0, ry = 0) { return this.add(new THREE.TorusGeometry(r, t, 6, 14), c, x, y, z, rx, ry); }
   get empty() { return this.g.length === 0; }
-  geometry() { return mergeGeometries(this.g); }
+  geometry() { return recordCameraParts(this.g,mergeGeometries(this.g)); }
   mesh(parent, shadow = true) { if (this.empty) return null; const m = new THREE.Mesh(this.geometry(), vMat); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m; }
 }
 
@@ -299,7 +300,14 @@ const sunOff = new THREE.Vector3();
 const animated = { flags: [], water: null, clouds: null, lamps: [] };
 export function updateArt(t, camera, focus, lights) {
   sky.position.copy(camera.position);
-  sunOff.set(...current.sunPos).normalize().multiplyScalar(70);
+  sunOff.set(...current.sunPos).normalize();
+  // Keep the sunset disc on the horizon, but light the course from high enough
+  // that gates and targets do not cast enormous shadows across the whole lane.
+  const horizontal = Math.hypot(sunOff.x, sunOff.z);
+  if (horizontal > 0 && sunOff.y < horizontal * 0.72) {
+    sunOff.y = horizontal * 0.72; sunOff.normalize();
+  }
+  sunOff.multiplyScalar(70);
   lights.sun.position.copy(focus).add(sunOff); lights.sun.target.position.copy(focus);
   for (const f of animated.flags) {
     const pos = f.geometry.attributes.position, base = f.userData.base;
@@ -332,7 +340,7 @@ export function terrain(parent, palette, flatW = 18, opts = {}) {
     const f = 0.94 + rand() * 0.1; col[i * 3] = tmp.r * f; col[i * 3 + 1] = tmp.g * f; col[i * 3 + 2] = tmp.b * f;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, vMat); m.receiveShadow = true; parent.add(m);
+  const m = new THREE.Mesh(geo, vMat); m.receiveShadow = true; m.userData.cameraIgnore = true; parent.add(m);
   return (x, z) => { const dx = Math.max(0, Math.abs(x) - flatW), dz = Math.max(0, z - 22, zMin - z), d = Math.hypot(dx, dz); const rise = Math.min(1, d / 30); return d > 0 ? rise * rise * (6 + n2(x, z) * 5) + Math.max(0, d - 60) * 0.25 : 0; };
 }
 function palmGeo() {

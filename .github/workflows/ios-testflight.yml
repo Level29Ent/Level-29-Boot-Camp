@@ -49,7 +49,7 @@ env:
 
 jobs:
   testflight:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - name: Check repository and branch
